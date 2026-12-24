@@ -23,8 +23,6 @@ function(make_lib NAME LIB)
     set_property(GLOBAL APPEND PROPERTY SDK_LIBRARIES "${NAME}")
 endfunction()
 
-
-if (FALSE)
 foreach(FILENAME ${DEF_FILES})
     get_filename_component(DEF "${FILENAME}" ABSOLUTE)
     get_filename_component(NAME "${FILENAME}" NAME_WE)
@@ -38,7 +36,6 @@ foreach(FILENAME ${DEF_FILES})
 
     make_lib("${NAME}" "${LIB}")
 endforeach()
-endif()
 
 # now that that's done, we also have to add one other thing
 # we source coredll from the Toradex SDK, and it's good enough to work here.

@@ -1,0 +1,7 @@
+LIBRARY coredll.dll
+EXPORTS
+    memcpy @1044 NONAME
+    memset @1047 NONAME
+    wcslen @63 NONAME
+    strcmp @1065 NONAME
+    strlen @1068 NONAME
