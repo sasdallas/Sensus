@@ -1,4 +1,7 @@
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}")
 set(CE_SDK "C:/WINCE700" CACHE STRING "Windows CE SDK path")
+
+set(CMAKE_USER_MAKE_RULES_OVERRIDE "${CMAKE_CURRENT_LIST_DIR}/overrides.cmake")
 
 if (NOT IS_DIRECTORY "${CE_SDK}")
     message(FATAL_ERROR "Windows CE SDK does not exist! You can install it from Microsoft's website. ARMv7 compilers!")
@@ -9,8 +12,16 @@ endif()
 set(CE_TOOLCHAIN_ROOT "${CE_SDK}/sdk/bin/i386/")
 set(CE_TOOLCHAIN_ARM_ROOT "${CE_TOOLCHAIN_ROOT}/arm")
 
-set(CMAKE_C_COMPILER "${CE_TOOLCHAIN_ARM_ROOT}/cl.exe")
-set(CMAKE_CXX_COMPILER "${CE_TOOLCHAIN_ARM_ROOT}/cl.exe")
+set(CMAKE_SYSTEM_NAME Sensus)
+set(CMAKE_SYSTEM_VERSION 7.0)
+set(CMAKE_SYSTEM_PROCESSOR ARM)
+
+# When CMake tries to do a test program it will use cl.exe which crahshes with STATUS_DLL_NOT_FOUND without path
+set(ENV{PATH} "${CE_TOOLCHAIN_ROOT}/arm;${CE_TOOLCHAIN_ROOT};$ENV{PATH}")
+
+
+set(CMAKE_C_COMPILER "${CE_TOOLCHAIN_ARM_ROOT}/cl.exe" CACHE FILEPATH "C compiler")
+set(CMAKE_CXX_COMPILER "${CE_TOOLCHAIN_ARM_ROOT}/cl.exe" CACHE FILEPATH "CXX compiler")
 set(CMAKE_LINKER "${CE_TOOLCHAIN_ARM_ROOT}/link.exe")
 set(CMAKE_AR "${CE_TOOLCHAIN_ROOT}/lib.exe")
 set(CMAKE_RC_COMPILER "${CE_TOOLCHAIN_ROOT}/rc.exe")
@@ -21,5 +32,31 @@ set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 
 add_compile_definitions(_WIN32_WCE=0x700 UNDER_CE WINCE)
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /subsystem:windowsce,7.00")
-set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /subsystem:windowsce,7.00")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SUBSYSTEM:WINDOWSCE,7.00")
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SUBSYSTEM:WINDOWSCE,7.00")
+set(CMAKE_CREATE_WIN32_EXE "/SUBSYSTEM:WINDOWSCE,7.00")
+set(CMAKE_CREATE_CONSOLE_EXE "/SUBSYSTEM:WINDOWSCE,7.00")
+
+# else it just doesn't work don't ask
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+
+include_directories("${CE_SDK}/public/common/sdk/inc")
+
+link_directories(
+    "${CE_SDK}/public/common/exp/lib/ARMV7/retail"
+)
+
+# disables automatic CRT selection (cannot open file MSVCRTD.lib)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "")
+
+set(CMAKE_MSVC_RUNTIME_LIBRARY "")
+
+string(APPEND CMAKE_C_FLAGS_INIT " /GS- /Zl")
+string(APPEND CMAKE_CXX_FLAGS_INIT " /GS- /Zl")
+
+string(APPEND CMAKE_EXE_LINKER_FLAGS_INIT
+    " /MACHINE:THUMB /NODEFAULTLIB /MANIFEST:NO")
+
+string(APPEND CMAKE_SHARED_LINKER_FLAGS_INIT
+    " /MACHINE:THUMB /NODEFAULTLIB /MANIFEST:NO")
+

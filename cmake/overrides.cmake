@@ -1,0 +1,19 @@
+# stupid
+
+# for some reason, stupid build system keeps using /subsystem:console
+set(CMAKE_C_CREATE_CONSOLE_EXE "/SUBSYSTEM:WINDOWSCE,7.00")
+set(CMAKE_C_CREATE_WIN32_EXE "/SUBSYSTEM:WINDOWSCE,7.00")
+set(CMAKE_CXX_CREATE_CONSOLE_EXE "/SUBSYSTEM:WINDOWSCE,7.00")
+set(CMAKE_CXX_CREATE_WIN32_EXE "/SUBSYSTEM:WINDOWSCE,7.00")
+
+
+set(CE_LIB_DIR "${CE_SDK}/public/common/exp/lib/ARMV7/retail")
+set(CMAKE_C_STANDARD_LIBRARIES_INIT "\"${CE_LIB_DIR}/coredll.lib\"")
+set(CMAKE_CXX_STANDARD_LIBRARIES_INIT "\"${CE_LIB_DIR}/coredll.lib\"")
+
+
+    set(CMAKE_C_LINK_EXECUTABLE
+        "<CMAKE_LINKER> /nologo <OBJECTS> /out:<TARGET> <LINK_FLAGS> <LINK_LIBRARIES>")
+
+    set(CMAKE_CXX_LINK_EXECUTABLE
+        "<CMAKE_LINKER> /nologo <OBJECTS> /out:<TARGET> <LINK_FLAGS> <LINK_LIBRARIES>")
