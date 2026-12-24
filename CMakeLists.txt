@@ -21,6 +21,8 @@ message(STATUS "SDK:          ${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}")
 
 include_directories("include")
 
+include(cmake/qt.cmake)
+
 # now the actual things
 add_subdirectory("def")
 add_subdirectory("crt")
